@@ -64,6 +64,7 @@ class LiaisonSerie:
         if len(payload) > 64:
             raise ValueError('Commande trop longue')
 
+        print("[TX]", repr(payload), flush=True)
         if self.serial.write(payload) != len(payload):
             raise LiaisonError('Envoi incomplet')
 
@@ -84,7 +85,7 @@ class LiaisonSerie:
 
 
     def set_setpoint(self, temperature):
-        if not math.isfinite(temperature) or not 0 <= temperature <= 40:
+        if not math.isfinite(temperature) or not 0 <= temperature <= 50:
             raise ValueError('Consigne invalide')
 
         self.send(f'SETPOINT,{temperature}')
@@ -118,6 +119,10 @@ class LiaisonSerie:
                 if len(self.buffer) > 256:
                     self.buffer.clear()
                     self.discard_line = True
+
+        for line in lines:
+            print("[RX]", repr(line), flush=True)
+            
         return lines
 
     @staticmethod
